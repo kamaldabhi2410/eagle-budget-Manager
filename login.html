@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eagle Budget Manager - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .rupee {
+            position: absolute;
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+            user-select: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Login Container */
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            z-index: 10;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .login-header h1 {
+            color: #667eea;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Animated Person with Budget */
+        .budget-person {
+            position: absolute;
+            bottom: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            z-index: 5;
+            animation: bounce 3s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .person {
+            width: 60px;
+            height: 80px;
+            background: #667eea;
+            border-radius: 30px 30px 0 0;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        .person::before {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            border-radius: 50%;
+            top: -20px;
+            left: 10px;
+        }
+
+        .budget-bag {
+            position: absolute;
+            right: -20px;
+            top: 20px;
+            width: 30px;
+            height: 40px;
+            background: #764ba2;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .coins {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+        }
+
+        .coin {
+            width: 15px;
+            height: 15px;
+            background: #FFD700;
+            border-radius: 50%;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Message Styles */
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Footer */
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .login-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .login-container {
+                margin: 0;
+                padding: 30px 20px;
+                max-width: 100%;
+                width: 100%;
+            }
+            
+            .login-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .budget-person {
+                width: 80px;
+                height: 80px;
+                bottom: -20px;
+                right: -20px;
+            }
+            
+            .person {
+                width: 30px;
+                height: 50px;
+            }
+            
+            .person::before {
+                width: 20px;
+                height: 20px;
+                top: -10px;
+                left: 5px;
+            }
+            
+            .budget-bag {
+                width: 20px;
+                height: 25px;
+                right: -15px;
+                top: 15px;
+                font-size: 10px;
+            }
+            
+            .coin {
+                width: 10px;
+                height: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .login-container {
+                padding: 25px 15px;
+                border-radius: 15px;
+            }
+            
+            .logo {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .login-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .login-header p {
+                font-size: 0.9rem;
+            }
+            
+            .form-group input {
+                padding: 12px;
+                font-size: 14px;
+            }
+            
+            .submit-btn {
+                padding: 12px;
+                font-size: 14px;
+            }
+            
+            .budget-person {
+                width: 60px;
+                height: 60px;
+                bottom: -15px;
+                right: -15px;
+            }
+            
+            .person {
+                width: 25px;
+                height: 40px;
+            }
+            
+            .person::before {
+                width: 15px;
+                height: 15px;
+                top: -8px;
+                left: 5px;
+            }
+            
+            .budget-bag {
+                width: 15px;
+                height: 20px;
+                right: -10px;
+                top: 10px;
+                font-size: 8px;
+            }
+            
+            .coin {
+                width: 8px;
+                height: 8px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .login-container {
+                padding: 20px 10px;
+            }
+            
+            .form-group input {
+                padding: 10px;
+                font-size: 13px;
+            }
+            
+            .submit-btn {
+                padding: 10px;
+                font-size: 13px;
+            }
+        }
+
+        /* Large screens */
+        @media (min-width: 1200px) {
+            .login-container {
+                max-width: 500px;
+                padding: 50px;
+            }
+            
+            .logo {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+            
+            .login-header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .budget-person {
+                width: 200px;
+                height: 200px;
+                bottom: -70px;
+                right: -70px;
+            }
+            
+            .person {
+                width: 80px;
+                height: 100px;
+            }
+            
+            .person::before {
+                width: 50px;
+                height: 50px;
+                top: -25px;
+                left: 15px;
+            }
+            
+            .budget-bag {
+                width: 40px;
+                height: 50px;
+                right: -25px;
+                top: 25px;
+                font-size: 16px;
+            }
+            
+            .coin {
+                width: 20px;
+                height: 20px;
+            }
+        }
+
+        /* Ultra-wide screens */
+        @media (min-width: 1600px) {
+            .login-container {
+                max-width: 600px;
+                padding: 60px;
+            }
+            
+            .logo {
+                width: 120px;
+                height: 120px;
+                font-size: 3rem;
+            }
+            
+            .login-header h1 {
+                font-size: 3rem;
+            }
+            
+            .budget-person {
+                width: 250px;
+                height: 250px;
+                bottom: -90px;
+                right: -90px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation" id="bgAnimation"></div>
+
+    <!-- Login Container -->
+    <div class="login-container">
+        <div class="login-header">
+            <div class="logo">🦅</div>
+            <h1>Eagle Budget Manager</h1>
+            <p>Dabhi Kamal - Soar high with smart budget management</p>
+        </div>
+
+        <div id="message"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required placeholder="Enter your username">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="Enter your password">
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                <span id="btnText">Login to Dashboard</span>
+                <div class="loading" id="loading"></div>
+            </button>
+        </form>
+
+        <!-- Registration Form -->
+        <form id="registerForm" style="display: none;">
+            <div class="form-group">
+                <label for="regUsername">Username</label>
+                <input type="text" id="regUsername" required placeholder="Choose a username">
+            </div>
+            
+            <div class="form-group">
+                <label for="regEmail">Email</label>
+                <input type="email" id="regEmail" required placeholder="Enter your email">
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                <span id="regBtnText">Register Account</span>
+                <div class="loading" id="regLoading"></div>
+            </button>
+        </form>
+
+        <!-- Password Change Form -->
+        <form id="changePasswordForm" style="display: none;">
+            <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" required placeholder="Enter your new password">
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" required placeholder="Confirm your new password">
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                <span id="changeBtnText">Change Password</span>
+                <div class="loading" id="changeLoading"></div>
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <p id="toggleText">Don't have an account? <a href="#" id="toggleForm">Register here</a></p>
+            <p> 2024 Dabhi Kamal - Eagle Budget Manager</p>
+        </div>
+
+        <!-- Animated Person with Budget -->
+        <div class="budget-person">
+            <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyAei_vqROKvCdn7Z4jEbQwv90ilIwKTStU",
+        authDomain: "eagle-budget-manager.firebaseapp.com",
+        projectId: "eagle-budget-manager",
+        storageBucket: "eagle-budget-manager.firebasestorage.app",
+        messagingSenderId: "906072108648",
+        appId: "1:906072108648:web:45173dbd6e7630dd2715dd",
+        measurementId: "G-F5LQSC005M"
+      };
+      firebase.initializeApp(firebaseConfig);
+    </script>
+            <div class="person">
+                <div class="budget-bag">₹</div>
+            </div>
+            <div class="coins">
+                <div class="coin"></div>
+                <div class="coin" style="animation-delay: 0.5s;"></div>
+                <div class="coin" style="animation-delay: 1s;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API URL - Auto-detect environment
+        const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://localhost:5000'
+            : window.location.protocol + '//' + window.location.host + '/api';
+        let currentUser = null;
+
+        // Create animated background
+        function createBackgroundAnimation() {
+            const bgAnimation = document.getElementById('bgAnimation');
+            const rupeeSymbols = ['₹', '💰', '💵', '🪙', '💸'];
+            
+            for (let i = 0; i < 20; i++) {
+                const rupee = document.createElement('div');
+                rupee.className = 'rupee';
+                rupee.textContent = rupeeSymbols[Math.floor(Math.random() * rupeeSymbols.length)];
+                rupee.style.left = Math.random() * 100 + '%';
+                rupee.style.top = Math.random() * 100 + '%';
+                rupee.style.animationDelay = Math.random() * 6 + 's';
+                rupee.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                bgAnimation.appendChild(rupee);
+            }
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = `message ${type}-message`;
+            messageDiv.textContent = message;
+            
+            setTimeout(() => {
+                messageDiv.className = '';
+                messageDiv.textContent = '';
+            }, 5000);
+        }
+
+        // Toggle between forms
+        function toggleForms(formType) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const changePasswordForm = document.getElementById('changePasswordForm');
+            const toggleText = document.getElementById('toggleText');
+            const toggleForm = document.getElementById('toggleForm');
+            const headerTitle = document.querySelector('.login-header h1');
+            const headerSubtitle = document.querySelector('.login-header p');
+
+            // Hide all forms
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'none';
+            changePasswordForm.style.display = 'none';
+
+            switch(formType) {
+                case 'register':
+                    registerForm.style.display = 'block';
+                    toggleText.innerHTML = 'Already have an account? <a href="#" id="toggleForm">Login here</a>';
+                    headerTitle.textContent = 'Create Account';
+                    headerSubtitle.textContent = 'Register for Eagle Budget Manager';
+                    break;
+                case 'changePassword':
+                    changePasswordForm.style.display = 'block';
+                    toggleText.style.display = 'none';
+                    headerTitle.textContent = 'Change Password';
+                    headerSubtitle.textContent = 'Set your new password';
+                    break;
+                default:
+                    loginForm.style.display = 'block';
+                    toggleText.innerHTML = 'Don\'t have an account? <a href="#" id="toggleForm">Register here</a>';
+                    headerTitle.textContent = 'Eagle Budget Manager';
+                    headerSubtitle.textContent = 'Dabhi Kamal - Soar high with smart budget management';
+            }
+
+            // Re-attach event listener to toggle link
+            document.getElementById('toggleForm').addEventListener('click', function(e) {
+                e.preventDefault();
+                const currentForm = loginForm.style.display === 'none' ? 'register' : 'login';
+                toggleForms(currentForm === 'register' ? 'login' : 'register');
+            });
+        }
+
+        // Handle registration
+        async function handleRegistration(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const btnText = document.getElementById('regBtnText');
+            const loading = document.getElementById('regLoading');
+            
+            // Show loading
+            btnText.style.display = 'none';
+            loading.style.display = 'block';
+            
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, email })
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    // Show password to user immediately
+                    const passwordMessage = `
+                        <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin: 10px 0; border: 1px solid #c3e6cb;">
+                            <strong>🎉 Registration Successful!</strong><br>
+                            Your username: <strong>${result.username}</strong><br>
+                            Your password: <strong style="font-family: monospace; background: #fff; padding: 2px 6px; border-radius: 3px;">${result.password}</strong><br>
+                            <small>Please save these credentials. You can now login immediately!</small>
+                        </div>
+                    `;
+                    
+                    document.getElementById('message').innerHTML = passwordMessage;
+                    
+                    // Switch to login form after 3 seconds
+                    setTimeout(() => {
+                        toggleForms('login');
+                        // Pre-fill the username
+                        document.getElementById('username').value = result.username;
+                    }, 4000);
+                } else {
+                    showMessage(result.error || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Error connecting to server', 'error');
+                console.error('Registration error:', error);
+            } finally {
+                // Hide loading
+                btnText.style.display = 'inline';
+                loading.style.display = 'none';
+            }
+        }
+
+        // Handle login
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const btnText = document.getElementById('btnText');
+            const loading = document.getElementById('loading');
+            
+            // Show loading
+            btnText.style.display = 'none';
+            loading.style.display = 'block';
+            
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const result = await response.json();
+                console.log('Login response:', result);
+                
+                if (result.status === 'success') {
+                    currentUser = result.user;
+                    console.log('Login successful, user:', currentUser);
+                    showMessage('Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'index(main).html.html';
+                    }, 1500);
+                } else {
+                    console.log('Login failed:', result);
+                    showMessage(result.error || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Error connecting to server', 'error');
+                console.error('Login error:', error);
+            } finally {
+                // Hide loading
+                btnText.style.display = 'inline';
+                loading.style.display = 'none';
+            }
+        }
+
+        // Handle password change
+        async function handlePasswordChange(e) {
+            e.preventDefault();
+            
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const btnText = document.getElementById('changeBtnText');
+            const loading = document.getElementById('changeLoading');
+            
+            if (newPassword !== confirmPassword) {
+                showMessage('Passwords do not match!', 'error');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showMessage('Password must be at least 6 characters!', 'error');
+                return;
+            }
+            
+            // Show loading
+            btnText.style.display = 'none';
+            loading.style.display = 'block';
+            
+            try {
+                const response = await fetch(`${API_URL}/change-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        new_password: newPassword 
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    showMessage('Password changed successfully! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'index(main).html.html';
+                    }, 1500);
+                } else {
+                    showMessage(result.error || 'Password change failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Error connecting to server', 'error');
+                console.error('Password change error:', error);
+            } finally {
+                // Hide loading
+                btnText.style.display = 'inline';
+                loading.style.display = 'none';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createBackgroundAnimation();
+            
+            // Setup form submissions
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('registerForm').addEventListener('submit', handleRegistration);
+            document.getElementById('changePasswordForm').addEventListener('submit', handlePasswordChange);
+            
+            // Setup form toggle
+            document.getElementById('toggleForm').addEventListener('click', function(e) {
+                e.preventDefault();
+                toggleForms('register');
+            });
+            
+            // Test connection on load
+            fetch(`${API_URL}/health`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'healthy') {
+                        console.log('Server connection successful');
+                    }
+                })
+                .catch(error => {
+                    console.error('Server connection failed:', error);
+                    showMessage('Cannot connect to server. Please check if the backend is running.', 'error');
+                });
+        });
+    </script>
+</body>
+</html>

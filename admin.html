@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Eagle Budget Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .admin-header h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .admin-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e1e5e9;
+            padding-bottom: 10px;
+        }
+
+        .pending-users {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .user-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e1e5e9;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .user-details h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .user-details p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .approve-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .approve-form input {
+            padding: 8px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .approve-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+        }
+
+        .notifications {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .notification-item {
+            background: white;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .notification-item.unread {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #999;
+        }
+
+        .password-display {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            font-family: monospace;
+            color: #1976d2;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Analytics Styles */
+        .analytics-grid {
+            display: grid;
+            gap: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .chart-section h4 {
+            margin: 0 0 15px 0;
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .chart-section canvas {
+            max-height: 300px;
+        }
+
+        .user-activity {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .user-activity h4 {
+            margin: 0 0 15px 0;
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .user-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .user-activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .user-activity-item .username {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-activity-item .stats {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .approve-form {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .approve-form input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>🦅 Eagle Budget Manager Admin</h1>
+            <p>Manage user registrations and system notifications</p>
+            <div style="background: #e3f2fd; border: 1px solid #2196f3; border-radius: 10px; padding: 15px; margin-top: 20px;">
+                <strong>🔐 Admin Credentials:</strong><br>
+                <p style="color: #d9534f; font-weight: bold;">Set your admin credentials securely in backend configuration</p>
+                <small>Default credentials have been removed for security.</small>
+            </div>
+            <div style="margin-top: 15px; text-align: right;">
+                <span style="color: #666; font-size: 14px;">🦅 Admin Panel - Direct Access</span>
+            </div>
+        </div>
+
+        <div id="message"></div>
+
+        <!-- Current Users Section -->
+        <div class="section">
+            <h2>👥 All Users</h2>
+            <div id="currentUsers" class="current-users">
+                <div class="loading-container">
+                    <div class="loading"></div>
+                    <span>Loading users...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="section">
+            <h2>📊 Analytics & Graphs</h2>
+            <link rel="stylesheet" href="style.css">
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <!-- Firebase SDK -->
+            <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+            <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+            <script>
+              const firebaseConfig = {
+                apiKey: "AIzaSyAei_vqROKvCdn7Z4jEbQwv90ilIwKTStU",
+                authDomain: "eagle-budget-manager.firebaseapp.com",
+                projectId: "eagle-budget-manager",
+                storageBucket: "eagle-budget-manager.firebasestorage.app",
+                messagingSenderId: "906072108648",
+                appId: "1:906072108648:web:45173dbd6e7630dd2715dd",
+                measurementId: "G-F5LQSC005M"
+              };
+              firebase.initializeApp(firebaseConfig);
+            </script>
+            <div id="analytics" class="analytics">
+                <div class="loading-container">
+                    <div class="loading"></div>
+                    <span>Loading analytics...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Section -->
+        <div class="section">
+            <h2>🔔 System Notifications</h2>
+            <div id="notifications" class="notifications">
+                <div class="loading-container">
+                    <div class="loading"></div>
+                    <span>Loading notifications...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API URL - Auto-detect environment
+        const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://localhost:5000'
+            : window.location.protocol + '//' + window.location.host + '/api';
+        let currentUser = null;
+
+        // Check admin authentication on page load
+        function checkAdminAuth() {
+            const adminCredentials = localStorage.getItem('adminCredentials');
+            
+            if (!adminCredentials) {
+                showAdminLogin();
+                return false;
+            }
+            
+            try {
+                const credentials = JSON.parse(adminCredentials);
+                // Credentials validation should be done on backend
+                if (credentials && credentials.username && credentials.password) {
+                    currentUser = credentials;
+                    return true;
+                }
+            } catch (e) {
+                // Invalid credentials format
+            }
+            
+            showAdminLogin();
+            return false;
+        }
+
+        // Show admin login modal
+        function showAdminLogin() {
+            document.body.innerHTML = `
+                <div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 20px; padding: 40px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2); max-width: 400px; width: 100%;">
+                        <div style="text-align: center; margin-bottom: 30px;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">🦅</div>
+                            <h1 style="color: #667eea; margin-bottom: 10px;">Admin Access Required</h1>
+                            <p style="color: #666;">Enter admin credentials to continue</p>
+                        </div>
+                        
+                        <div id="loginMessage"></div>
+                        
+                        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #555;">Username</label>
+                                <input type="text" id="adminUsername" required style="width: 100%; padding: 15px; border: 2px solid #e1e5e9; border-radius: 10px; font-size: 16px;">
+                            </div>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #555;">Password</label>
+                                <input type="password" id="adminPassword" required style="width: 100%; padding: 15px; border: 2px solid #e1e5e9; border-radius: 10px; font-size: 16px;">
+                            </div>
+                            
+                            <button type="submit" style="width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer;">
+                                Login to Admin Panel
+                            </button>
+                        </form>
+                        
+                        <div style="margin-top: 20px; text-align: center;">
+                            <a href="login.html" style="color: #667eea; text-decoration: none;">← Back to Login</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Handle admin login
+        async function handleAdminLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            const messageDiv = document.getElementById('loginMessage');
+            
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success' && result.user.is_admin) {
+                    // Store admin credentials in session
+                    localStorage.setItem('adminCredentials', JSON.stringify({
+                        username: username,
+                        password: password,
+                        is_admin: true
+                    }));
+                    
+                    // Reload the page to show admin panel
+                    location.reload();
+                } else {
+                    messageDiv.innerHTML = `<div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">Invalid admin credentials or insufficient permissions</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = `<div style="background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px;">Error connecting to server</div>`;
+            }
+        }
+
+        // Logout admin
+        function logoutAdmin() {
+            localStorage.removeItem('adminCredentials');
+            showAdminLogin();
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            if (messageDiv) {
+                messageDiv.className = `message ${type}-message`;
+                messageDiv.textContent = message;
+                
+                setTimeout(() => {
+                    messageDiv.className = '';
+                    messageDiv.textContent = '';
+                }, 5000);
+            }
+        }
+
+        // Load current users
+        async function loadCurrentUsers() {
+            try {
+                const response = await fetch(`${API_URL}/admin/current-users`);
+                const result = await response.json();
+                
+                const container = document.getElementById('currentUsers');
+                
+                if (result.status === 'success') {
+                    if (result.users.length === 0) {
+                        container.innerHTML = `
+                            <div class="empty-state">
+                                <h3>👥 No Users Yet</h3>
+                                <p>No users have registered yet!</p>
+                            </div>
+                        `;
+                    } else {
+                        container.innerHTML = result.users.map(user => `
+                            <div class="user-card">
+                                <div class="user-info">
+                                    <div class="user-details">
+                                        <h3>${user.username} ${user.is_admin ? '👑' : ''}</h3>
+                                        <p>📧 ${user.email}</p>
+                                        <p>📅 Joined: ${new Date(user.created_at).toLocaleString()}</p>
+                                        <p>💰 Expenses: ${user.expense_count} (₹${user.total_spent.toFixed(2)})</p>
+                                        <p>✅ Status: ${user.is_approved ? 'Active' : 'Inactive'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    container.innerHTML = `<div class="error-message">Error loading users: ${result.error}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('currentUsers').innerHTML = 
+                    `<div class="error-message">Error connecting to server: ${error.message}</div>`;
+            }
+        }
+
+        // Load notifications
+        async function loadNotifications() {
+            try {
+                const response = await fetch(`${API_URL}/admin-notifications`);
+                const result = await response.json();
+                
+                const container = document.getElementById('notifications');
+                
+                if (result.status === 'success') {
+                    if (result.notifications.length === 0) {
+                        container.innerHTML = `
+                            <div class="empty-state">
+                                <h3>📭 No Notifications</h3>
+                                <p>System is running smoothly!</p>
+                            </div>
+                        `;
+                    } else {
+                        container.innerHTML = result.notifications.map(notif => `
+                            <div class="notification-item ${notif.is_read ? '' : 'unread'}">
+                                <strong>${notif.is_read ? '📖' : '🔴'} ${notif.message}</strong>
+                                <div class="notification-time">
+                                    User: ${notif.username} | ${new Date(notif.created_at).toLocaleString()}
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    container.innerHTML = `<div class="error-message">Error loading notifications: ${result.error}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('notifications').innerHTML = 
+                    `<div class="error-message">Error connecting to server: ${error.message}</div>`;
+            }
+        }
+
+        // Load analytics
+        async function loadAnalytics() {
+            try {
+                const response = await fetch(`${API_URL}/admin/analytics`);
+                const result = await response.json();
+                
+                const container = document.getElementById('analytics');
+                
+                if (result.status === 'success') {
+                    container.innerHTML = `
+                        <div class="analytics-grid">
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <h3>👥 Total Users</h3>
+                                    <p class="stat-number">${result.total_users}</p>
+                                </div>
+                                <div class="stat-card">
+                                    <h3>⏳ Pending Users</h3>
+                                    <p class="stat-number">${result.pending_users}</p>
+                                </div>
+                                <div class="stat-card">
+                                    <h3>📊 Total Expenses</h3>
+                                    <p class="stat-number">${result.total_expenses_count}</p>
+                                </div>
+                                <div class="stat-card">
+                                    <h3>💰 Total Amount</h3>
+                                    <p class="stat-number">₹${result.total_expenses_amount.toFixed(2)}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="charts-container">
+                                <div class="chart-section">
+                                    <h4>📈 Monthly Trend</h4>
+                                    <canvas id="monthlyChart"></canvas>
+                                </div>
+                                <div class="chart-section">
+                                    <h4>🍕 Category Breakdown</h4>
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="user-activity">
+                                <h4>🏆 Top Users by Spending</h4>
+                                <div class="user-list">
+                                    ${result.user_activity.map(user => `
+                                        <div class="user-activity-item">
+                                            <span class="username">${user.username}</span>
+                                            <span class="stats">${user.expense_count} expenses | ₹${user.total_spent.toFixed(2)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Create charts
+                    createMonthlyChart(result.monthly_trend);
+                    createCategoryChart(result.category_breakdown);
+                } else {
+                    container.innerHTML = `<div class="error-message">Error loading analytics: ${result.error}</div>`;
+                }
+            } catch (error) {
+                document.getElementById('analytics').innerHTML = 
+                    `<div class="error-message">Error connecting to server: ${error.message}</div>`;
+            }
+        }
+
+        // Create monthly trend chart
+        function createMonthlyChart(data) {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.reverse().map(d => d.month),
+                    datasets: [{
+                        label: 'Monthly Expenses',
+                        data: data.reverse().map(d => d.total),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create category breakdown chart
+        function createCategoryChart(data) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.map(d => d.category),
+                    datasets: [{
+                        data: data.map(d => d.total),
+                        backgroundColor: [
+                            '#667eea', '#764ba2', '#f093fb', '#f5576c',
+                            '#4facfe', '#00f2fe', '#43e97b', '#38f9d7'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Skip authentication and load admin panel directly
+            loadCurrentUsers();
+            loadAnalytics();
+            loadNotifications();
+            
+            // Auto-refresh every 30 seconds
+            setInterval(() => {
+                loadCurrentUsers();
+                loadAnalytics();
+                loadNotifications();
+            }, 30000);
+        });
+    </script>
+</body>
+</html>

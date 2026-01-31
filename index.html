@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eagle Budget Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyAei_vqROKvCdn7Z4jEbQwv90ilIwKTStU",
+    authDomain: "eagle-budget-manager.firebaseapp.com",
+    projectId: "eagle-budget-manager",
+    storageBucket: "eagle-budget-manager.firebasestorage.app",
+    messagingSenderId: "906072108648",
+    appId: "1:906072108648:web:45173dbd6e7630dd2715dd",
+    measurementId: "G-F5LQSC005M"
+  };
+  firebase.initializeApp(firebaseConfig);
+</script>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2> Budget Manager</h2>
+                
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#" class="nav-item active" data-section="add-expense">
+                            <span class="nav-icon">➕</span>
+                            <span class="nav-text">Add New Expense</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-section="recent-expenses">
+                            <span class="nav-icon">📋</span>
+                            <span class="nav-text">Recent Expenses</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-section="analytics">
+                            <span class="nav-icon">📊</span>
+                            <span class="nav-text">Analytics Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-item" data-section="budget">
+                            <span class="nav-icon">💰</span>
+                            <span class="nav-text">Monthly Budget</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <h4>Today's Expenses</h4>
+                        <p id="todayExpenses">₹0.00</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>This Month Average</h4>
+                        <p id="monthlyAverage">₹0.00</p>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Total Expenses</h4>
+                        <p id="totalExpenses">₹0.00</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Add New Expense Section -->
+            <section id="add-expense" class="content-section active">
+                <div class="section-header">
+                    <h1>Add New Expense</h1>
+                    <p>Track your expenses with AI-powered categorization</p>
+                </div>
+                
+                <div class="expense-form-container">
+                    <form id="expenseForm" class="expense-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="amount">Amount (₹)</label>
+                                <input type="number" id="amount" step="0.01" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="date">Date</label>
+                                <input type="date" id="date" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" id="description" required placeholder="e.g., Coffee at Starbucks">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="category">Category (AI will predict if empty)</label>
+                            <select id="category">
+                                <option value="">Let AI Predict</option>
+                                <option value="Food">Food</option>
+                                <option value="Transport">Transport</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Bills">Bills</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Education">Education</option>
+                                <option value="Other">Other (specify below)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" id="otherCategoryGroup" style="display: none;">
+                            <label for="otherCategory">Specify Other Category</label>
+                            <input type="text" id="otherCategory" placeholder="Enter custom category">
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">Add Expense</button>
+                    </form>
+                    
+                    <div id="aiPrediction" class="ai-prediction" style="display: none;">
+                        <p>🤖 AI Prediction: <span id="predictedCategory"></span></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Expenses Section -->
+            <section id="recent-expenses" class="content-section">
+                <div class="section-header">
+                    <h1>Recent Expenses</h1>
+                    <p>View and manage your expense history</p>
+                </div>
+                
+                <div class="expense-list-container">
+                    <div class="table-container">
+                        <table id="expensesTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesBody">
+                                <!-- Expenses will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Dashboard Section -->
+            <section id="analytics" class="content-section">
+                <div class="section-header">
+                    <h1>Analytics Dashboard</h1>
+                    <p>Visual insights into your spending patterns</p>
+                </div>
+                
+                <div class="analytics-container">
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3>Expenses by Category</h3>
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <h3>Monthly Trends</h3>
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Monthly Budget Section -->
+            <section id="budget" class="content-section">
+                <div class="section-header">
+                    <h1>💰 Monthly Budget</h1>
+                    <p>Set and track your monthly spending limits by category</p>
+                </div>
+                
+                <div class="budget-container">
+                    <div class="budget-setup">
+                        <h2>Set Monthly Budget</h2>
+                        
+                        <!-- Income Section -->
+                        <div class="income-section">
+                            <h3>💵 Monthly Income</h3>
+                            <form id="incomeForm">
+                                <div class="form-group">
+                                    <label for="incomeMonth">Month</label>
+                                    <input type="month" id="incomeMonth" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="incomeSource">Income Source</label>
+                                    <select id="incomeSource" required>
+                                        <option value="Salary">Salary</option>
+                                        <option value="Freelance">Freelance</option>
+                                        <option value="Business">Business</option>
+                                        <option value="Investment">Investment</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="incomeAmount">Monthly Income (₹)</label>
+                                    <input type="number" id="incomeAmount" step="0.01" min="0" required>
+                                </div>
+                                
+                                <button type="submit" class="btn">Set Income</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Budget Section -->
+                        <div class="budget-section">
+                            <h3>💰 Category Budgets</h3>
+                            <form id="budgetForm">
+                                <div class="form-group">
+                                    <label for="budgetMonth">Month</label>
+                                    <input type="month" id="budgetMonth" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="budgetCategory">Category</label>
+                                    <select id="budgetCategory" required>
+                                        <option value="">Select Category</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="budgetAmount">Budget Amount (₹)</label>
+                                    <input type="number" id="budgetAmount" step="0.01" min="0" required>
+                                </div>
+                                
+                                <button type="submit" class="btn">Set Budget</button>
+                            </form>
+                            
+                            <form id="incomeForm">
+                                <div class="form-group">
+                                    <label for="incomeMonth">Month</label>
+                                    <input type="month" id="incomeMonth" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="incomeSource">Income Source</label>
+                                    <select id="incomeSource" required>
+                                        <option value="Salary">Salary</option>
+                                        <option value="Freelance">Freelance</option>
+                                        <option value="Business">Business</option>
+                                        <option value="Investment">Investment</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="incomeAmount">Monthly Income (₹)</label>
+                                    <input type="number" id="incomeAmount" step="0.01" min="0" required>
+                                </div>
+                                
+                                <button type="submit" class="btn">Set Income</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="budget-status">
+                        <h2>Budget Overview</h2>
+                        <div id="budgetOverview">
+                            <p style="text-align: center; color: #666;">Set your income and budgets to see the overview!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
